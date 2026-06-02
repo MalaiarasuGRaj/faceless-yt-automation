@@ -17,7 +17,7 @@ import json
 # import pickle # Removed pickle, using json instead
 from pathlib import Path
 from typing import Optional
-from config.settings import YOUTUBE_CLIENT_SECRET_FILE, YOUTUBE_TOKEN_FILE, OUTPUT_DIR
+from config.settings import YOUTUBE_CLIENT_SECRET_FILE, YOUTUBE_TOKEN_FILE, YOUTUBE_CATEGORY_ID, OUTPUT_DIR
 from utils import get_logger
 
 log = get_logger("youtube")
@@ -62,7 +62,7 @@ def get_authenticated_service():
             if not os.path.exists(YOUTUBE_CLIENT_SECRET_FILE):
                 log.error(
                     f"client_secret.json not found at {YOUTUBE_CLIENT_SECRET_FILE}\n"
-                    "Download it from Google Cloud Console → APIs & Services → Credentials"
+                    "Download it from Google Cloud Console -> APIs & Services -> Credentials"
                 )
                 return None
 
@@ -84,7 +84,7 @@ def upload_video(
     title: str,
     description: str,
     tags: list = None,
-    category_id: str = "28",  # 28 = Science & Technology
+    category_id: str = YOUTUBE_CATEGORY_ID,  # Loaded from settings (default: 27 = Education)
     privacy: str = "public",
     publish_at: str = None,  # ISO 8601 UTC string e.g. "2026-04-26T08:00:00Z"
     is_short: bool = True,

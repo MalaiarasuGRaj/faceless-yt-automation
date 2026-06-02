@@ -360,7 +360,7 @@ def save_performance_snapshot():
     try:
         with open(snapshot_file, "w") as f:
             json.dump(snapshot, f, indent=2, default=str)
-        log.info(f"Performance snapshot saved → {snapshot_file}")
+        log.info(f"Performance snapshot saved -> {snapshot_file}")
     except Exception as e:
         log.error(f"Failed to save snapshot: {e}")
 

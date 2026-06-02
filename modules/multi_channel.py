@@ -29,48 +29,30 @@ CHANNELS_CONFIG_FILE = str(BASE_DIR / "config" / "channels.json")
 DEFAULT_CHANNELS = [
     {
         "id": "channel_1",
-        "name": "AI & Tech Facts",
-        "niche_index": 0,  # AI & Technology
+        "name": "Psychology of Money",
+        "niche_index": 0,  # Psychology of Money
         "client_secret": "config/client_secret_ch1.json",
         "token_file": "config/youtube_token_ch1.json",
-        "videos_per_day": 4,
+        "videos_per_day": 2,
         "enabled": True,
     },
     {
         "id": "channel_2",
-        "name": "Money & Business",
-        "niche_index": 1,  # Money & Business
+        "name": "Billionaire Case Studies",
+        "niche_index": 1,  # Billionaire Case Studies
         "client_secret": "config/client_secret_ch2.json",
         "token_file": "config/youtube_token_ch2.json",
-        "videos_per_day": 4,
+        "videos_per_day": 2,
         "enabled": False,  # Enable when you add credentials
     },
     {
         "id": "channel_3",
-        "name": "Psychology Facts",
-        "niche_index": 2,
+        "name": "Financial Mistakes",
+        "niche_index": 2,  # Financial Mistakes
         "client_secret": "config/client_secret_ch3.json",
         "token_file": "config/youtube_token_ch3.json",
-        "videos_per_day": 4,
-        "enabled": False,
-    },
-    {
-        "id": "channel_4",
-        "name": "Space & Science",
-        "niche_index": 3,
-        "client_secret": "config/client_secret_ch4.json",
-        "token_file": "config/youtube_token_ch4.json",
-        "videos_per_day": 4,
-        "enabled": False,
-    },
-    {
-        "id": "channel_5",
-        "name": "History Facts",
-        "niche_index": 4,
-        "client_secret": "config/client_secret_ch5.json",
-        "token_file": "config/youtube_token_ch5.json",
-        "videos_per_day": 4,
-        "enabled": False,
+        "videos_per_day": 2,
+        "enabled": False,  # Enable when you add credentials
     },
 ]
 
@@ -183,7 +165,7 @@ if __name__ == "__main__":
             niche = NICHES[ch["niche_index"]]["name"]
             has_creds = os.path.exists(str(BASE_DIR / ch["client_secret"]))
             cred_status = "credentials OK" if has_creds else "NO CREDENTIALS"
-            print(f"  [{status}] {ch['name']} → {niche} ({cred_status})")
+            print(f"  [{status}] {ch['name']} -> {niche} ({cred_status})")
 
     elif args.run:
         results = run_multi_channel_batch(dry_run=args.dry_run)

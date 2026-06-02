@@ -29,20 +29,20 @@ def _get_performance_context() -> str:
 # Curated fallback title templates (used when Ollama fails)
 # Based on real channel top performers — avoids the spammy default
 SEO_FALLBACK_TEMPLATES = [
-    "{idea} — You Won't Believe This #Shorts",
-    "Stop doing this until you watch this #Shorts",
-    "The hidden truth about {idea} #Shorts",
-    "What's really hiding beneath {idea}? #Shorts",
-    "99% of people don't know this about {idea} #Shorts",
-    "They've been hiding {idea} from you #Shorts",
-    "The shocking secret behind {idea} #Shorts",
-    "Why {idea} changes everything you know #Shorts",
-    "{idea}: The truth nobody talks about #Shorts",
-    "What {idea} doesn't want you to know #Shorts",
+    "The psychological trap keeping 90% of people broke #Shorts",
+    "How {idea} tricked you into spending 30% more #Shorts",
+    "The real reason billionaires do {idea} #Shorts",
+    "What the wealthy know about {idea} that you don't #Shorts",
+    "The hidden cost of {idea} nobody talks about #Shorts",
+    "Why {idea} is secretly destroying your budget #Shorts",
+    "The $10k mistake you're making with {idea} #Shorts",
+    "How to outsmart {idea} like the 1% #Shorts",
+    "{idea}: The financial blind spot costing you thousands #Shorts",
+    "The behavioral economics behind {idea} #Shorts",
 ]
 
 
-def ask_ollama(prompt: str, max_retries: int = 3) -> str:
+def ask_ollama(prompt: str, max_retries: int = 3, num_predict: int = 300) -> str:
     """Send a prompt to Ollama and get response."""
     for attempt in range(max_retries):
         try:
@@ -55,10 +55,10 @@ def ask_ollama(prompt: str, max_retries: int = 3) -> str:
                     "options": {
                         "temperature": 0.8,
                         "top_p": 0.9,
-                        "num_predict": 1500,
+                        "num_predict": num_predict,
                     },
                 },
-                timeout=180,
+                timeout=240,  # Increased to 240 seconds
             )
             if resp.status_code == 200:
                 data = resp.json()
@@ -75,21 +75,19 @@ def ask_ollama(prompt: str, max_retries: int = 3) -> str:
 
 
 def generate_viral_idea(trending_topics: list, niche: dict, recent_titles: list = None) -> str:
-    """Generate a viral YouTube Shorts idea from trending topics.
+    """Generate a viral YouTube Shorts idea from trending topics."""
     
-    Args:
-        trending_topics: List of trending topic dicts from trend_scraper.
-        niche: Content niche config dict.
-        recent_titles: Last N uploaded video titles for novelty checking.
-                       AI is told to avoid repeating the same patterns.
-    """
-    # --- Select a hook type by weight (prevents formula fatigue) ---
+    # 1. Extract niche info immediately to avoid UnboundLocalError
+    n_name = niche.get("name", "Technology")
+    n_keywords = ", ".join(niche.get("keywords", []))
+    
+    # 2. Select a hook type by weight
     hook_types = list(HOOK_TYPE_WEIGHTS.keys())
     hook_weights = list(HOOK_TYPE_WEIGHTS.values())
     chosen_hook = random.choices(hook_types, weights=hook_weights, k=1)[0]
     log.info(f"Selected hook type: {chosen_hook}")
 
-    # --- Build hook-type-specific instructions ---
+    # 3. Build hook-type-specific instructions
     hook_instructions = {
         "negative": (
             'Use a NEGATIVE hook: Start with "Stop...", "Don\'t...", or "Never..." followed by a specific action. '
@@ -112,62 +110,52 @@ def generate_viral_idea(trending_topics: list, niche: dict, recent_titles: list 
             'Example: "Japan\'s secret underground city they don\'t want you to know" or "What\'s 2 miles beneath Tokyo"'
         ),
     }
-
     hook_instruction = hook_instructions.get(chosen_hook, hook_instructions["curiosity_gap"])
 
-    # --- Niche-specific tone instructions (boosts specificity for top niches) ---
+    # 4. Niche-specific tone instructions
     niche_tone_map = {
-        "Hidden Places & Mysteries": (
-            "You are writing for a MYSTERY DISCOVERY channel. "
-            "Focus on a SPECIFIC real location — name the country, city, depth, or distance. "
-            "The more precise the detail, the more credible and viral it becomes. "
-            "Use language that implies FORBIDDEN or HIDDEN knowledge. "
-            "Examples of the exact style needed: "
-            "'What\'s buried 18 meters beneath Istanbul\'s oldest district?', "
-            "'The cave sealed for 5,000 years just opened in Peru', "
-            "'Why China banned entry to this underground city in 2019'"
+        "Psychology of Money": (
+            "You are writing for a high-end finance channel. Focus on BEHAVIORAL ECONOMICS and PSYCHOLOGY. "
+            "MANDATORY: Include one specific percentage or psychological term. "
+            "FORBIDDEN: 'Get rich quick', 'hustle', 'fast money', 'make $10k'. "
+            "Example: 'The psychological anchoring trick supermarkets use to make you overspend'"
         ),
-        "Billionaire Money Mindset": (
-            "Name one specific real billionaire. Use one specific dollar amount or statistic. "
-            "Reveal a single counterintuitive habit, decision, or secret — not generic advice. "
+        "Billionaire Case Studies": (
+            "You are writing a professional business analysis. Name one specific billionaire or company. "
+            "Reveal a single counterintuitive strategic decision or historical fact. "
+            "FORBIDDEN: 'Morning routine', 'waking up at 5am', 'ice baths'. "
             "Example: 'The $47M mistake Warren Buffett admits he still regrets'"
         ),
-        "AI Power Hacks": (
-            "Name a specific AI tool (not just 'AI'). Give a specific use case with a measurable outcome. "
-            "Example: 'ChatGPT prompt that writes 30 days of posts in 11 minutes'"
+        "Financial Mistakes": (
+            "Focus on hidden money traps and everyday financial blind spots. "
+            "MANDATORY: Use a specific dollar amount or everyday scenario. "
+            "FORBIDDEN: Crypto scams, generic saving advice. "
+            "Example: 'Why paying off your low-interest mortgage early is mathematically flawed'"
         ),
     }
-    niche_tone = niche_tone_map.get(niche_name, "Be SPECIFIC: use real names, real numbers, real places.")
+    n_tone = niche_tone_map.get(n_name, "Be SPECIFIC: use real names, real numbers, real places.")
 
-    # --- Build novelty constraint from recent titles ---
+    # 5. Build novelty constraint
     novelty_block = ""
     if recent_titles:
         recent_sample = recent_titles[:10]
         titles_list = "\n".join([f"  - {t}" for t in recent_sample])
-        novelty_block = f"""
-AVOID THESE PATTERNS (already used recently):
-{titles_list}
-Do NOT repeat similar topics, phrasings, or the same leading word as any title above.
-"""
+        novelty_block = f"\nAVOID THESE PATTERNS (already used recently):\n{titles_list}\nDo NOT repeat similar topics or phrasings.\n"
 
     topics_text = "\n".join([f"- {t['title']}" for t in trending_topics[:10]])
-    niche_name = niche.get("name", "Technology")
-    keywords = ", ".join(niche.get("keywords", []))
-
-    # --- Load real channel performance context (self-improving loop) ---
     perf_context = _get_performance_context()
     perf_block = f"\n{perf_context}\n" if perf_context else ""
 
-    prompt = f"""You are a viral YouTube Shorts content strategist specializing in the '{niche_name}' niche.
+    prompt = f"""You are a viral YouTube Shorts content strategist specializing in the '{n_name}' niche.
 
 NICHE TONE GUIDE:
-{niche_tone}
+{n_tone}
 {perf_block}
 TRENDING TOPICS RIGHT NOW:
 {topics_text}
 
-YOUR NICHE: {niche_name}
-KEYWORDS: {keywords}
+YOUR NICHE: {n_name}
+KEYWORDS: {n_keywords}
 {novelty_block}
 YOUR ASSIGNED HOOK STRATEGY: {hook_instruction}
 
@@ -176,13 +164,13 @@ Generate ONE viral YouTube Shorts video idea in ENGLISH.
 Rules:
 - Under 12 words
 - MUST follow the assigned hook strategy above
-- MUST follow the Niche Tone Guide above — be extremely specific
+- MUST follow the Niche Tone Guide above - be extremely specific
 - NO emojis in the idea itself
 - Write in ENGLISH only
 
 Return ONLY the video idea title (one line). Nothing else:"""
 
-    idea = ask_ollama(prompt)
+    idea = ask_ollama(prompt, num_predict=80)
     idea = idea.strip().strip('"').strip("'").strip("*").strip("#")
     lines = idea.split("\n")
     idea = lines[0].strip() if lines else idea
@@ -239,7 +227,7 @@ STRICT RULES:
 
 Write the script now:"""
 
-    script = ask_ollama(prompt)
+    script = ask_ollama(prompt, num_predict=350)
 
     # Clean script thoroughly
     lines = script.split("\n")
@@ -316,7 +304,7 @@ Best performing hook patterns:
 
 Return ONLY the new hook. One sentence. Nothing else:"""
 
-    new_hook = ask_ollama(prompt)
+    new_hook = ask_ollama(prompt, num_predict=50)
     new_hook = new_hook.strip().strip('"').strip("'").split("\n")[0]
     new_hook = re.sub(r'^\d+[\.\)]\s*', '', new_hook).strip()
 
@@ -346,22 +334,22 @@ Generate SEO metadata in ENGLISH for this YouTube Shorts video.
 Title rules:
 - Under 55 chars, max 1 emoji, must end with #Shorts
 - Use ONE of these proven patterns:
-  * Negative: "Stop [doing X] until you see this [result]"
-  * Statistical: "[X%] of people are [doing Y wrong]"
-  * Curiosity: "What's really hiding [specific place/thing]?"
-  * Real news: "[Real entity] just [shocking action]"
-  * Geographic: "[Real place]\'s secret [thing] revealed"
+  * Statistical: "[X%] of people are [making this financial mistake]"
+  * Curiosity: "The psychological reason behind [financial behavior]"
+  * Real news/history: "How [Company/Billionaire] actually made their first million"
+  * Warning: "The hidden cost of [common habit]"
 - NO generic title — be SPECIFIC with names/numbers/places
+- DO NOT use the spammy "Stop doing X" format.
 
 Return in this EXACT format:
 TITLE: [clean English title, under 55 chars, max 1 emoji, end with #Shorts]
 DESCRIPTION: [3 English sentences teasing the benefit/secret, end with hashtags]
 TAGS: [20 comma-separated English tags]
-HASHTAGS: #Shorts #SuccessTips #GrowthMindset #Efficiency #LifeHacks #Shorts
+HASHTAGS: #Shorts #FinanceTips #PsychologyOfMoney #WealthBuilding #Investing #Shorts
 
 Return ONLY the metadata:"""
 
-    response = ask_ollama(prompt)
+    response = ask_ollama(prompt, num_predict=300)
 
     # --- Curated fallback: never use the spammy "😱 {idea} #Shorts" default ---
     fallback_template = random.choice(SEO_FALLBACK_TEMPLATES)
@@ -429,7 +417,7 @@ Rules:
 
 Return ONLY 5 keywords:"""
 
-    response = ask_ollama(prompt)
+    response = ask_ollama(prompt, num_predict=100)
     keywords = []
     for line in response.split("\n"):
         kw = line.strip().strip("-").strip("*").strip("0123456789.").strip()
@@ -448,5 +436,5 @@ Return ONLY 5 keywords:"""
 
 if __name__ == "__main__":
     print("Testing Ollama connection...")
-    result = ask_ollama("Say 'AI Engine is working!' in one line.")
+    result = ask_ollama("Say 'AI Engine is working!' in one line.", num_predict=20)
     print(f"Response: {result}")

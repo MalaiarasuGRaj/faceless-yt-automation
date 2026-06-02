@@ -151,6 +151,44 @@ def fetch_youtube_trending_topics(max_results: int = 15) -> List[Dict]:
     return topics
 
 
+def filter_money_trends(trends: List[Dict]) -> List[Dict]:
+    """
+    Filter a list of trends to keep only those relevant to business, finance,
+    wealth, startups, investing, economy, billionaires, and major companies.
+    Reddit trends are assumed to be already filtered by subreddit, so they bypass this.
+    """
+    money_keywords = [
+        "money", "wealth", "finance", "invest", "stock", "billionaire", "millionaire", 
+        "business", "company", "companies", "startup", "economy", "economic", "market", 
+        "bank", "credit", "cash", "revenue", "earnings", "cost", "price", "profit", 
+        "loss", "budget", "frugal", "saving", "spend", "rich", "poor", "debt", "tax", 
+        "inflation", "assets", "liabilities", "passive income", "side hustle", "sell", 
+        "buy", "acquir", "merger", "deal", "valuation", "billion", "million", "trillion",
+        "dollar", "ceo", "founder", "entrepreneur", "work", "salary", "wage", "career",
+        "job", "supermarket", "store", "brand", "pricing", "commercial", "trade", "consumer"
+    ]
+    
+    filtered = []
+    for t in trends:
+        # If it's from Reddit, it's already sub-niche targeted, so keep it
+        if t.get("source") == "reddit":
+            filtered.append(t)
+            continue
+            
+        title_lower = t.get("title", "").lower()
+        # Keep if any money keyword matches or if it mentions a major global company/billionaire
+        is_relevant = any(kw in title_lower for kw in money_keywords)
+        
+        # Check for currency symbols or indicators like $ or %
+        if not is_relevant:
+            is_relevant = "$" in title_lower or (any(char.isdigit() for char in title_lower) and "%" in title_lower)
+            
+        if is_relevant:
+            filtered.append(t)
+            
+    return filtered
+
+
 def get_all_trends(subreddits: List[str] = None) -> List[Dict]:
     """
     Combine all trend sources with weighted scoring.
@@ -191,6 +229,14 @@ def get_all_trends(subreddits: List[str] = None) -> List[Dict]:
 
     # Sort by weighted score
     all_topics.sort(key=lambda x: x.get("weighted_score", 0), reverse=True)
+
+    # Filter for money/business relevance
+    filtered_topics = filter_money_trends(all_topics)
+    if len(filtered_topics) >= 5:
+        log.info(f"Filtered trends for money relevance: kept {len(filtered_topics)}/{len(all_topics)} topics")
+        all_topics = filtered_topics
+    else:
+        log.warning(f"Too few money-relevant trends ({len(filtered_topics)}), using unfiltered pool as backup")
 
     # Deduplicate: by first 50 chars AND by leading word (prevent near-duplicates)
     seen_keys = set()

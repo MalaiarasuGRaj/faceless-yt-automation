@@ -16,7 +16,7 @@ MIN_WORDS = 90
 MAX_WORDS = 140
 MIN_SENTENCES = 3
 MAX_SENTENCES = 12
-IDEAL_HOOK_MAX_WORDS = 8
+IDEAL_HOOK_MAX_WORDS = 12  # Raised from 8 — mystery hooks need room for specific details
 
 
 def check_word_count(script: str) -> Tuple[bool, str]:
@@ -192,7 +192,7 @@ def validate_script(script: str, title: str = "", recent_titles: list = None) ->
         "passed": passed,
         "total": total,
         "checks": {name: {"pass": ok, "message": msg} for name, (ok, msg) in checks.items()},
-        "approved": score >= 50,  # At least half must pass
+        "approved": score >= 70,  # Raised from 50 — only upload high-quality scripts
     }
 
     log.info(f"Script quality: {score}% ({passed}/{total} checks passed)")
@@ -218,7 +218,7 @@ Consider:
 
 Return ONLY a single number from 1 to 10. Nothing else:"""
 
-    response = ask_ollama(prompt)
+    response = ask_ollama(prompt, num_predict=10)
     try:
         # Extract number from response
         numbers = re.findall(r'\d+', response)
@@ -251,7 +251,7 @@ Rules:
 
 Return ONLY the rewritten script, nothing else:"""
 
-    improved = ask_ollama(prompt)
+    improved = ask_ollama(prompt, num_predict=350)
     if improved and len(improved) > 20:
         return improved
     return script  # Return original if improvement fails

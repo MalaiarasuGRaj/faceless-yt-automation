@@ -175,7 +175,7 @@ def print_multi_channel_status():
             has_creds = os.path.exists(cred_path)
             cred_icon = "🟢" if has_creds else "🔴"
             status_icon = "🟢" if ch.get("enabled") else "⚪"
-            print(f"  {status_icon} {ch['name']} [{status}] → {niche} {cred_icon}")
+            print(f"  {status_icon} {ch['name']} [{status}] -> {niche} {cred_icon}")
     except Exception:
         print("  No channels configured. Run: python -m modules.multi_channel --init")
 

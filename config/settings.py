@@ -38,7 +38,7 @@ PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "QQiaLu3hY6CyKsB3JnttbUutfzGxwxXGeB
 
 # Pixabay - Free stock video/images (backup)
 # Sign up: https://pixabay.com/api/docs/
-PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "QQiaLu3hY6CyKsB3JnttbUutfzGxwxXGeBBdkJ7UPszx8d5V1GhH2Hbx")
+PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "")
 
 # YouTube Data API - Free quota (10,000 units/day)
 # Setup: https://console.cloud.google.com
@@ -47,6 +47,8 @@ PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "QQiaLu3hY6CyKsB3JnttbUutfzGxwxXG
 # Download: client_secret.json → put in config/ folder
 YOUTUBE_CLIENT_SECRET_FILE = str(BASE_DIR / "config" / "client_secret.json")
 YOUTUBE_TOKEN_FILE = str(BASE_DIR / "config" / "youtube_token.json")
+YOUTUBE_CATEGORY_ID = "27"  # 27 = Education (best for personal finance/business case studies)
+
 
 # ============================================================
 # LOCAL AI (Ollama - 100% FREE)
@@ -54,7 +56,7 @@ YOUTUBE_TOKEN_FILE = str(BASE_DIR / "config" / "youtube_token.json")
 # Then: ollama pull llama3.2:1b
 # ============================================================
 OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "llama3:latest"
+OLLAMA_MODEL = "llama3.2"
 OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
 
 # ============================================================
@@ -97,52 +99,22 @@ BACKGROUND_MUSIC_VOLUME = 0.12  # 12% volume for bg music (slightly louder)
 # ============================================================
 NICHES = [
     {
-        # Real channel data (May 1-9): avg 5-85 views. Heavily saturated niche.
-        "name": "AI Power Hacks",
-        "weight": 0.5,
-        "keywords": ["ChatGPT secret features", "AI automation nobody uses", "hidden AI tools 2025", "AI productivity tricks pros use", "midjourney advanced secrets", "AI tools that replace jobs"],
-        "subreddits": ["ChatGPT", "automation", "ArtificialInteligence", "midjourney", "tech", "futurology"],
+        "name": "Psychology of Money",
+        "weight": 2.0,
+        "keywords": ["behavioral economics", "money habits", "why people stay poor", "financial blind spots", "money psychology secrets"],
+        "subreddits": ["personalfinance", "psychology", "BehavioralEconomics", "financialindependence"],
     },
     {
-        # Real channel data: avg 0-49 views. Weak on this channel.
-        "name": "Money Saving Secrets",
-        "weight": 0.8,
-        "keywords": ["frugal living hacks", "money saving tips", "budgeting secrets", "save money fast", "financial freedom hacks", "hidden grocery savings"],
-        "subreddits": ["Frugal", "personalfinance", "budget", "savemoney", "LifeProTips", "ConsumerReports"],
+        "name": "Billionaire Case Studies",
+        "weight": 1.5,
+        "keywords": ["billionaire business decisions", "wealth building history", "how companies got rich", "strategic business moves"],
+        "subreddits": ["investing", "entrepreneur", "business", "ValueInvesting"],
     },
     {
-        # Weak on this channel. Keep low weight.
-        "name": "Easy Side Hustles",
-        "weight": 0.5,
-        "keywords": ["easy side hustles 2025", "make money online fast", "passive income ideas", "lazy side hustles", "remote work secrets", "side hustle revenue revealed"],
-        "subreddits": ["beermoney", "sidehustle", "PassiveIncome", "onlinebiz", "WorkOnline", "slatestarcodex"],
-    },
-    {
-        # Very weak — keep minimal presence.
-        "name": "AI Wealth Generation",
-        "weight": 0.3,
-        "keywords": ["how to make money with AI", "AI business ideas", "AI side hustles", "automate wealth with AI", "AI trading secrets", "generate passive income with AI"],
-        "subreddits": ["ArtificialInteligence", "sidehustle", "entrepreneur", "PassiveIncome", "business", "startups"],
-    },
-    {
-        # Moderate performer. Real data: Elon Musk 49v, Tim Ferriss 14v, Warren Buffett 0v.
-        "name": "Billionaire Money Mindset",
-        "weight": 1.2,
-        "keywords": ["billionaire habits nobody talks about", "wealth secrets of the ultra-rich", "how Elon Musk actually thinks", "what billionaires do before 6am", "hidden investing strategy of the 1%", "financial secrets from Warren Buffett"],
-        "subreddits": ["finance", "investing", "entrepreneur", "success", "wealth", "business"],
-    },
-    {
-        # STAR NICHE. Real data: Angkor Wat 725v, Petra 76v, Derinkuyu 38v, Tbilisi 87v.
-        # This is 10-40x better than any other niche on this channel.
-        "name": "Hidden Places & Mysteries",
-        "weight": 5.0,  # Dominant weight — proven best performer
-        "keywords": [
-            "secret underground cities world", "hidden ancient civilizations discovered",
-            "abandoned mysterious locations earth", "forbidden zones nobody can enter",
-            "lost cities found underground", "what archaeologists found beneath ancient temples",
-            "hidden tunnels beneath famous cities", "mysterious discoveries buried for centuries",
-        ],
-        "subreddits": ["mildlyinteresting", "Damnthatsinteresting", "todayilearned", "interestingasfuck", "geography", "history", "AncientCivilizations", "archaeology"],
+        "name": "Financial Mistakes",
+        "weight": 1.5,
+        "keywords": ["biggest financial mistakes", "money traps to avoid", "how supermarkets trick you", "credit card secrets"],
+        "subreddits": ["personalfinance", "povertyfinance", "LifeProTips", "Frugal"],
     },
 ]
 
@@ -152,11 +124,11 @@ NICHES = [
 # Prevents formula fatigue from over-using one pattern.
 # ============================================================
 HOOK_TYPE_WEIGHTS = {
-    "negative": 0.25,      # "Stop doing X until you see this"
-    "statistical": 0.20,   # "99% of people miss this..."
-    "curiosity_gap": 0.25, # "What's hiding beneath your city?"
-    "real_news": 0.15,     # "[Real company] just did something shocking"
-    "geographic": 0.15,    # "Japan's secret underground revealed"
+    "negative": 0.05,      # Severely reduced to avoid spammy titles
+    "statistical": 0.35,   # Increased - high performance for finance
+    "curiosity_gap": 0.35, # Increased - good for psychology of money
+    "real_news": 0.25,     # Increased - good for billionaire case studies
+    "geographic": 0.00,    # Removed - irrelevant for finance
 }
 
 # ============================================================
@@ -165,10 +137,11 @@ HOOK_TYPE_WEIGHTS = {
 # as SCHEDULED posts — laptop only needs to be on during
 # the creation run. YouTube handles publishing automatically.
 # ============================================================
-VIDEOS_PER_DAY = 4
-SCHEDULE_INTERVAL_HOURS = 6   # 6-hour gap between scheduled publishes
-UPLOAD_HOUR_START = 9         # First video publish at 9:00 AM (IST)
-UPLOAD_HOUR_END = 22          # Last video no later than 10:00 PM (IST)
+VIDEOS_PER_DAY = 2             # REDUCED: Quality > quantity. 4 bad Shorts/day = 4x algorithm damage signals.
+                               # Resume 4/day once avg views > 200.
+SCHEDULE_INTERVAL_HOURS = 8   # 8-hour gap — only 2 peak slots: 1pm + 9pm IST
+UPLOAD_HOUR_START = 13        # Skip the weak 9am slot (low CPM, low traffic)
+UPLOAD_HOUR_END = 21          # Last video at 9:00 PM (highest CPM window)
 
 # ── Research-backed optimal publish times (IST) ──────────────────────────
 # Based on YouTube Shorts engagement data + India audience patterns:
@@ -190,7 +163,7 @@ UPLOAD_HOUR_END = 22          # Last video no later than 10:00 PM (IST)
 # Why NOT 8am: Audience still waking up, lower CPM, weaker algorithm push.
 # Why NOT 11pm+: Audience drops off sharply, algorithm deprioritizes late posts.
 # ─────────────────────────────────────────────────────────────────────────
-SCHEDULED_PUBLISH_HOURS_IST = [9, 13, 17, 21]  # 9am, 1pm, 5pm, 9pm IST (4-hour gaps)
+SCHEDULED_PUBLISH_HOURS_IST = [11, 13, 18, 21]  # 1pm (lunch peak) + 9pm (highest CPM). Only 2 slots until avg views > 200.
 
 # ============================================================
 # LOGGING

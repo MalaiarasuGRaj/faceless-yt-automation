@@ -1,7 +1,7 @@
 """
 ╔══════════════════════════════════════════════════════════════╗
 ║  YouTube Shorts Automation - Main Pipeline Runner           ║
-║  Runs the complete automation: Trend → Script → Video → Upload  ║
+║  Runs the complete automation: Trend -> Script -> Video -> Upload  ║
 ║  100% FREE tools only                                       ║
 ╚══════════════════════════════════════════════════════════════╝
 """
@@ -27,7 +27,7 @@ from modules.ai_engine import (
     generate_search_keywords,
 )
 from modules.voice_generator import generate_voice
-from modules.footage_fetcher import fetch_footage_for_keywords
+from modules.footage_fetcher import fetch_footage_for_keywords, fetch_satisfying_footage
 from modules.video_builder import build_final_video, extract_thumbnail, cleanup_temp_files
 from modules.youtube_upload import upload_video, set_thumbnail
 from modules.analytics_engine import (
@@ -165,8 +165,7 @@ def create_single_video(niche: dict = None, dry_run: bool = False,
 
         # ── Step 5b: Quality check ──
         log.info("Step 5/9: Quality checking script...")
-        quality = validate_script(script, title=seo.get("title", "") if 'seo' in dir() else "",
-                                  recent_titles=recent_titles)
+        quality = validate_script(script, title="", recent_titles=recent_titles)
         if not quality["approved"]:
             log.warning(f"Script quality low ({quality['score']}%), improving...")
             issues = [c["message"] for c in quality["checks"].values() if not c["pass"]]
@@ -186,10 +185,17 @@ def create_single_video(niche: dict = None, dry_run: bool = False,
             result["error"] = "Failed to generate voice"
             return result
 
-        # ── Step 8: Fetch stock footage ──
-        log.info("Step 8/10: Fetching stock footage...")
+        # ── Step 8: Fetch satisfying/loopable stock footage ──────────────────
+        # Uses Coverr.co (loopable ASMR clips, free, no key) as primary source.
+        # Falls back to Pexels with satisfying/smooth aesthetic modifiers.
+        # Visually hypnotic B-roll = longer watch time = more algorithm push.
+        log.info("Step 8/10: Fetching satisfying stock footage (Coverr -> Pexels)...")
         keywords = generate_search_keywords(script)
-        clips = fetch_footage_for_keywords(keywords, clips_per_keyword=1)
+        clips = fetch_satisfying_footage(
+            niche_name=niche["name"],
+            script_keywords=keywords,
+            count=5,
+        )
 
         # ── Step 8b: Get background music ──
         bg_music = get_background_music()
@@ -332,7 +338,7 @@ def run_daily_batch(count: int = None, dry_run: bool = False, schedule: bool = T
             recent_titles.insert(0, result.get("idea", ""))
 
         if result["success"]:
-            scheduled_info = f" → publishes at {publish_times[i]}" if publish_times[i] else " → live immediately"
+            scheduled_info = f" -> publishes at {publish_times[i]}" if publish_times[i] else " -> live immediately"
             log.info(f"Video {i+1} ✅ SUCCESS: {result['idea']}{scheduled_info}")
         else:
             log.error(f"Video {i+1} ❌ FAILED: {result['error']}")
@@ -351,7 +357,7 @@ def run_daily_batch(count: int = None, dry_run: bool = False, schedule: bool = T
                 utc_dt = datetime.strptime(publish_times[i], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 ist_dt = utc_dt.astimezone(IST)
                 log.info(f"  ✅ {r.get('idea', 'N/A')[:50]}")
-                log.info(f"     → Auto-publishes: {ist_dt.strftime('%Y-%m-%d %I:%M %p IST')}")
+                log.info(f"     -> Auto-publishes: {ist_dt.strftime('%Y-%m-%d %I:%M %p IST')}")
         log.info("\n💡 Laptop can be turned off now. YouTube will publish automatically.")
 
     log.info(f"{'='*60}")
